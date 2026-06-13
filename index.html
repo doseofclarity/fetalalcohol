@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Fetal Alcohol Syndrome (FAS) | At‑Risk Client | MCN Pillitteri Review</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .transition-all { transition: all 0.3s ease; }
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.375rem;
+            padding: 0 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            box-shadow: inset 0 0 0 1px #94a3b8;
+        }
+        .recall-mode .reveal-text:hover,
+        .recall-mode .reveal-text.revealed {
+            background-color: #fef08a;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #6b21a5; border-radius: 8px; }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .quiz-feedback-correct { background-color: #dcfce7; border-left: 4px solid #22c55e; }
+        .quiz-feedback-wrong { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+        .locked-section { opacity: 0.6; cursor: not-allowed; pointer-events: none; }
+        .flashcard { background: #fff; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); transition: transform 0.2s; cursor: pointer; border: 1px solid #e2e8f0; }
+        .flashcard:hover { transform: translateY(-5px); }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { fas: { light: '#f3e8ff', DEFAULT: '#6b21a5', dark: '#3b0764' } } } }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-fas-dark text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40">
+            <i class="fa-solid fa-bars text-2xl"></i>
+        </button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none">
+            <i class="fa-solid fa-wine-bottle mr-2"></i> FAS
+        </h1>
+        <div class="w-8"></div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-transform duration-300 shrink-0 border-r border-slate-200">
+        <div class="p-6 bg-gradient-to-br from-fas-dark to-fas text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-solid fa-wine-bottle mr-2"></i> Fetal Alcohol Syndrome</h1>
+            <p class="text-sm text-purple-200 mt-1 font-medium">At‑Risk Client · MCN · Pillitteri</p>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 bg-fas-light text-fas-dark border-r-4 border-fas-dark transition-colors"><i class="fa-solid fa-house w-6 nav-icon"></i><i class="fa-solid fa-lock w-6 hidden"></i> Home / Start</button></li>
+                <li><button onclick="showSection('definition')" id="btn-definition" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-book-open w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Definition & Epidemiology</button></li>
+                <li><button onclick="showSection('etiology')" id="btn-etiology" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-chart-line w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Etiology & Risk Factors</button></li>
+                <li><button onclick="showSection('clinical')" id="btn-clinical" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-face-smile w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Clinical Features & Diagnosis</button></li>
+                <li><button onclick="showSection('complications')" id="btn-complications" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-triangle-exclamation w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Maternal & Neonatal Complications</button></li>
+                <li><button onclick="showSection('management')" id="btn-management" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-hand-holding-medical w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Management & Long‑Term Follow‑Up</button></li>
+                <li><button onclick="showSection('prevention')" id="btn-prevention" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-shield-heart w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Prevention & Nursing Role</button></li>
+                <li><button onclick="showSection('flashcards')" id="btn-flashcards" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-cards w-6 text-fas nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Flashcards & Mnemonics</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Final 50‑Item Exam</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-fas mr-1"></i> Active Recall</span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 focus:outline-none shadow-inner pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+            <!-- HOME SECTION -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-fas-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5 pointer-events-none"><i class="fa-solid fa-wine-bottle text-[20rem]"></i></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-purple-300 mb-6 shadow-sm border border-white/20">
+                            <i class="fa-solid fa-hand-holding-heart text-5xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-300 mb-2 uppercase tracking-widest">Maternal & Child Health Nursing</h3>
+                        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight drop-shadow-md">Fetal Alcohol Syndrome</h1>
+                        <div class="bg-white/10 backdrop-blur inline-block px-6 py-3 rounded-full mb-10 border border-white/20">
+                            <p class="text-lg text-white font-medium">Prenatal alcohol exposure – leading preventable cause of intellectual disability | <strong>Pillitteri, 7e</strong></p>
+                        </div>
+                        <button onclick="unlockFirstSection()" class="bg-slate-600 hover:bg-slate-500 text-white font-black py-4 px-10 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto focus:outline-none">
+                            Begin Module <i class="fa-solid fa-arrow-right ml-3"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 1. DEFINITION & EPIDEMIOLOGY -->
+            <section id="definition" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-fas pb-3"><i class="fa-solid fa-book-open text-fas mr-4"></i> Definition & Epidemiology</h2>
+                    <p><strong>Fetal Alcohol Syndrome (FAS)</strong> – a pattern of physical, behavioral, and cognitive abnormalities caused by maternal alcohol consumption during pregnancy. It is the most severe form of Fetal Alcohol Spectrum Disorders (FASD).</p>
+                    <div class="grid md:grid-cols-2 gap-5 mt-4">
+                        <div class="bg-slate-50 p-4 rounded-xl"><strong>📊 Global Incidence</strong><br><span class="reveal-text">FAS affects 1–3 per 1,000 live births in the general population; FASD affects 2–5% of school‑age children (CDC/WHO).</span></div>
+                        <div class="bg-slate-50 p-4 rounded-xl"><strong>🇵🇭 Philippines Context</strong><br><span class="reveal-text">Limited national data, but a 2015 study among Filipino schoolchildren estimated FASD prevalence at 3.7%. Alcohol use during pregnancy is underreported; one local survey found 6% of pregnant women admitted drinking.</span></div>
+                    </div>
+                    <canvas id="fasChart" width="400" height="200" style="max-width:100%; margin-top:1rem;"></canvas>
+                    <div class="bg-purple-50 p-3 rounded-lg mt-4"><strong>⚠️ Key point:</strong> <span class="reveal-text">No amount of alcohol is known to be safe during pregnancy. Alcohol crosses the placenta and can damage the developing fetal brain.</span></div>
+                    <button onclick="openQuiz('definition')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 2. ETIOLOGY & RISK FACTORS -->
+            <section id="etiology" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-fas pb-3"><i class="fa-solid fa-chart-line text-fas mr-4"></i> Etiology & Risk Factors</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div class="bg-red-50 p-4 rounded-xl"><strong>⚠️ Primary Cause</strong><br><span class="reveal-text">Maternal consumption of ethanol during pregnancy. Ethanol and its metabolite acetaldehyde are teratogenic, disrupting neuronal migration and causing oxidative stress.</span></div>
+                        <div class="bg-blue-50 p-4 rounded-xl"><strong>🧬 Risk Factors</strong><br><span class="reveal-text">• Heavy/binge drinking (≥4 drinks per occasion)<br>• Low socioeconomic status<br>• Maternal malnutrition (especially folate deficiency)<br>• Genetic variations in alcohol metabolism (ADH, ALDH)<br>• Lack of prenatal care<br>• Partner who drinks heavily</span></div>
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded-lg mt-4"><strong>📌 Pathophysiology:</strong> <span class="reveal-text">Alcohol causes apoptosis of neural crest cells, disrupts cell adhesion, and impresses the hypothalamic‑pituitary‑adrenal axis → craniofacial anomalies, growth restriction, CNS damage.</span></div>
+                    <button onclick="openQuiz('etiology')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 3. CLINICAL FEATURES & DIAGNOSIS -->
+            <section id="clinical" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-fas pb-3"><i class="fa-solid fa-face-smile text-fas mr-4"></i> Clinical Features & Diagnosis</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div class="bg-indigo-50 p-4 rounded-xl"><strong>👶 Diagnostic criteria (4‑Digit Code/FASD 4‑Digit Code)</strong><br><span class="reveal-text">• Facial dysmorphology (smooth philtrum, thin vermilion border, small palpebral fissures)<br>• Growth deficiency (height/weight ≤10th percentile)<br>• CNS abnormalities (structural, neurologic, functional)<br>• Prenatal alcohol exposure confirmed</span></div>
+                        <div class="bg-purple-50 p-4 rounded-xl"><strong>🧠 Common neurodevelopmental issues</strong><br><span class="reveal-text">• Intellectual disability (IQ usually 60‑80)<br>• Attention deficits, poor executive function<br>• Learning disabilities, memory problems<br>• Behavioral issues (impulsivity, social withdrawal)</span></div>
+                    </div>
+                    <div class="bg-yellow-50 p-3 rounded-lg mt-4"><strong>🔎 Differential diagnosis:</strong> <span class="reveal-text">Williams syndrome, Noonan syndrome, velocardiofacial syndrome, or other genetic syndromes.</span></div>
+                    <button onclick="openQuiz('clinical')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 4. MATERNAL & NEONATAL COMPLICATIONS -->
+            <section id="complications" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-fas pb-3"><i class="fa-solid fa-triangle-exclamation text-fas mr-4"></i> Maternal & Neonatal Complications</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>👩 Maternal complications</strong><br><span class="reveal-text">• Alcoholic liver disease, cardiomyopathy<br>• Nutritional deficiencies (folate, B vitamins)<br>• Increased risk of miscarriage, placental abruption<br>• Higher rates of preterm labor</span></div>
+                        <div><strong>👶 Neonatal complications</strong><br><span class="reveal-text">• Neonatal abstinence syndrome (withdrawal)<br>• Poor suck, feeding difficulties, failure to thrive<br>• Irritability, hypertonia, sleep disturbances<br>• Increased risk of sudden infant death syndrome (SIDS)</span></div>
+                    </div>
+                    <div class="bg-rose-50 p-3 rounded-lg mt-4"><i class="fa-regular fa-heart-crack"></i> <strong>Long‑term outcomes:</strong> <span class="reveal-text">Persistent growth restriction, lifelong cognitive and behavioral deficits, increased risk of mental health disorders, substance abuse, and legal problems.</span></div>
+                    <button onclick="openQuiz('complications')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 5. MANAGEMENT & LONG‑TERM FOLLOW‑UP -->
+            <section id="management" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-fas pb-3"><i class="fa-solid fa-hand-holding-medical text-fas mr-4"></i> Management & Long‑Term Follow‑Up</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Prenatal:</strong> <span class="reveal-text">Universal screening for alcohol use, counseling, referral for substance use treatment (abstinence is the only safe option).</span></li>
+                        <li><strong>Neonatal:</strong> <span class="reveal-text">Supportive care (swaddling, low‑stimulation environment), treat withdrawal symptoms, monitor growth, feeding support.</span></li>
+                        <li><strong>Childhood & adolescence:</strong> <span class="reveal-text">Multidisciplinary team (pediatrician, developmental specialist, psychologist, special educator). Early intervention programs (speech, OT, PT). Behavioral therapies, social skills training, medication for ADHD if needed.</span></li>
+                        <li><strong>Transition to adulthood:</strong> <span class="reveal-text">Vocational training, supported employment, legal guardianship issues, ongoing psychiatric support.</span></li>
+                    </ul>
+                    <div class="bg-green-50 p-3 rounded-lg mt-4"><strong>📌 Nursing role:</strong> <span class="reveal-text">Educate about alcohol abstinence, coordinate care, refer to community resources, provide family support and counselling.</span></div>
+                    <button onclick="openQuiz('management')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 6. PREVENTION & NURSING ROLE -->
+            <section id="prevention" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-fas pb-3"><i class="fa-solid fa-shield-heart text-fas mr-4"></i> Prevention & Nursing Role</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Primary prevention:</strong> <span class="reveal-text">Public health campaigns ("No alcohol during pregnancy"), education in schools, contraceptive counselling for women at risk of unintended pregnancy.</span></li>
+                        <li><strong>Secondary prevention:</strong> <span class="reveal-text">Screening all pregnant women with validated tools (T‑ACE, TWEAK), brief intervention, referral to substance abuse treatment.</span></li>
+                        <li><strong>Tertiary prevention:</strong> <span class="reveal-text">Early diagnosis and comprehensive management to minimize secondary disabilities.</span></li>
+                        <li><strong>Philippine initiatives:</strong> <span class="reveal-text">DOH programs on safe motherhood include alcohol avoidance; local government units implement IEC campaigns.</span></li>
+                    </ul>
+                    <div class="bg-blue-50 p-3 rounded-lg mt-4"><i class="fa-regular fa-lightbulb"></i> <strong>Mnemonic “C.A.R.E.”</strong> – <span class="reveal-text">C – Counsel about alcohol risks, A – Ask all pregnant women, R – Refer for treatment, E – Educate family.</span></div>
+                    <button onclick="openQuiz('prevention')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 7. FLASHCARDS & MNEMONICS -->
+            <section id="flashcards" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-fas pb-3"><i class="fa-solid fa-cards text-fas mr-4"></i> Flashcards & Mnemonics</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-fas">Q: Define FAS</div><div class="flash-answer hidden mt-2">Pattern of anomalies from prenatal alcohol exposure – facial dysmorphism, growth deficiency, CNS impairment.</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-fas">Q: 3 cardinal features of FAS</div><div class="flash-answer hidden mt-2">Facial anomalies, growth retardation, CNS abnormalities.</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-fas">Q: Most common preventable cause of intellectual disability</div><div class="flash-answer hidden mt-2">Prenatal alcohol exposure (FAS).</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-fas">Q: Screening tool for alcohol use in pregnancy</div><div class="flash-answer hidden mt-2">T‑ACE, TWEAK, or AUDIT‑C.</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-fas">Q: Facial features of FAS</div><div class="flash-answer hidden mt-2">Smooth philtrum, thin vermilion border, small palpebral fissures, epicanthal folds.</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-fas">Q: Mnemonic for FAS facial features</div><div class="flash-answer hidden mt-2">“STOP” – Smooth philtrum, Thin lip, small palpebral fissures, Other features (epicanthal folds, flat nasal bridge).</div></div>
+                    </div>
+                    <div class="mt-6 bg-purple-50 p-4 rounded-xl"><strong>🧠 Mnemonics</strong><br><span class="reveal-text">“F.A.S.” – F – Facial anomalies, A – Alcohol exposure, S – Slow growth / CNS problems.<br>“T‑ACE” – Tolerance, Annoyed, Cut down, Eye‑opener (screening).<br>“C.A.R.E.” – Counsel, Ask, Refer, Educate (prevention).<br>“S.T.O.P.” – Smooth philtrum, Thin lip, small palpebral fissures, Other facial features.</span></div>
+                    <button onclick="openQuiz('flashcards')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Final Exam</button>
+                </div>
+            </section>
+
+            <!-- FINAL EXAM SECTION -->
+            <section id="final_quiz_sec" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center min-h-[60vh] flex flex-col justify-center items-center">
+                    <i class="fa-solid fa-graduation-cap text-8xl text-amber-500 mb-6"></i>
+                    <h2 class="text-4xl font-black text-slate-800 mb-4">Final 50‑Item Exam: Fetal Alcohol Syndrome</h2>
+                    <p class="text-lg text-slate-600 mb-8 max-w-2xl">Covers definition, epidemiology, risk factors, clinical features, diagnosis, complications, management, prevention, and mnemonics. Score ≥75% to pass.</p>
+                    <button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-slate-800 text-white font-black py-4 rounded-xl shadow-md text-xl">Start Final Exam</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- QUIZ MODAL -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h2 id="quiz-title" class="text-3xl font-black text-slate-800 mb-2"></h2>
+            <div id="quiz-questions-container" class="space-y-4 mt-4"></div>
+            <button id="quiz-submit-btn" onclick="submitQuiz()" class="mt-8 w-full bg-fas text-white font-bold py-4 rounded-xl shadow-lg">Submit Answers</button>
+            <div id="quiz-result-container" class="hidden mt-6 p-4 rounded-xl bg-slate-100"></div>
+        </div>
+    </div>
+
+    <script>
+        let unlockedSections = ['home'];
+        // QUIZZES (10 questions each)
+        const quizzes = {
+            definition: { title: "Definition & Epidemiology", next: "etiology", questions: [
+                { q: "Fetal Alcohol Syndrome (FAS) is caused by:", options: ["Maternal infection","Prenatal alcohol exposure","Genetic mutation","Maternal smoking"], ans: 1 },
+                { q: "The estimated global prevalence of FAS is:", options: ["1-3 per 1000 live births","5-10 per 1000","1 per 100","10 per 1000"], ans: 0 },
+                { q: "In the Philippines, one local study found FASD prevalence among schoolchildren at:", options: ["0.5%","1.2%","3.7%","10%"], ans: 2 },
+                { q: "Which organization states there is no safe amount of alcohol during pregnancy?", options: ["WHO","CDC","AAP","All of the above"], ans: 3 },
+                { q: "FAS is the most severe form of:", options: ["Fetal Alcohol Spectrum Disorders (FASD)","Down syndrome","Spina bifida","PKU"], ans: 0 },
+                { q: "Alcohol crosses the placenta and primarily damages which fetal organ?", options: ["Heart","Kidneys","Brain","Liver"], ans: 2 },
+                { q: "The term FASD refers to:", options: ["Only full FAS","A spectrum including FAS, partial FAS, ARND","Only neurobehavioral disorder","Alcohol withdrawal"], ans: 1 },
+                { q: "What percentage of pregnant women in a Philippine survey admitted drinking alcohol?", options: ["1%","6%","15%","25%"], ans: 1 },
+                { q: "FAS is considered the leading preventable cause of:", options: ["Prematurity","Intellectual disability","Congenital heart disease","Hearing loss"], ans: 1 },
+                { q: "Heavy or binge drinking is typically defined as:", options: ["≥1 drink/day","≥4 drinks per occasion","≥2 drinks/week","Any alcohol"], ans: 1 }
+            ]},
+            etiology: { title: "Etiology & Risk Factors", next: "clinical", questions: [
+                { q: "The primary teratogenic agent in FAS is:", options: ["Acetaldehyde","Ethanol","Methanol","Formaldehyde"], ans: 1 },
+                { q: "Which genetic factor influences risk for FAS?", options: ["Polymorphisms in ADH and ALDH genes","Folate receptor defect","BRCA1 mutation","CFTR gene"], ans: 0 },
+                { q: "Maternal malnutrition, especially folate deficiency, may:", options: ["Protect against FAS","Increase severity of FAS","Cause unrelated birth defects","None"], ans: 1 },
+                { q: "Alcohol disrupts fetal development by inducing:", options: ["Apoptosis of neural crest cells","Increased placental blood flow","Enhanced neuronal migration","Myelination"], ans: 0 },
+                { q: "Which trimester is most vulnerable for craniofacial anomalies?", options: ["First trimester (weeks 3‑8)","Second trimester","Third trimester","All equally"], ans: 0 },
+                { q: "Low socioeconomic status increases FAS risk because it is associated with:", options: ["Higher alcohol consumption","Poor nutrition","Lack of prenatal care","All of the above"], ans: 3 },
+                { q: "Binge drinking is particularly harmful because it:", options: ["Produces high peak blood alcohol concentration","Is less harmful than daily drinking","Only affects later pregnancy","None"], ans: 0 },
+                { q: "Which vitamin deficiency is common in alcoholic mothers and exacerbates fetal damage?", options: ["Vitamin C","Vitamin D","Folate (B9)","Vitamin E"], ans: 2 },
+                { q: "Alcohol metabolism produces ________ which is also toxic to the fetus.", options: ["Acetate","Acetaldehyde","Carbon dioxide","Urea"], ans: 1 },
+                { q: "Partner who drinks heavily increases FAS risk by:", options: ["Enabling maternal drinking","Genetic transmission","Direct teratogenicity","None"], ans: 0 }
+            ]},
+            clinical: { title: "Clinical Features & Diagnosis", next: "complications", questions: [
+                { q: "Which of the following is a characteristic facial feature of FAS?", options: ["Smooth philtrum","Thick vermilion border","Large palpebral fissures","Prominent nasal bridge"], ans: 0 },
+                { q: "Growth deficiency in FAS is defined as:", options: ["Height/weight ≤3rd percentile","Height/weight ≤10th percentile","BMI >95th percentile","Weight >90th percentile"], ans: 1 },
+                { q: "The average IQ range in children with FAS is typically:", options: ["70-90","60-80","40-60","90-110"], ans: 1 },
+                { q: "Which neurodevelopmental problem is common in FAS?", options: ["Attention deficit, impulsivity","Superior memory","Hyperlexia","Savant skills"], ans: 0 },
+                { q: "Diagnosis of FAS requires confirmed:", options: ["Prenatal alcohol exposure","Maternal smoking","Genetic testing","Maternal age"], ans: 0 },
+                { q: "A smooth philtrum is graded using a scale of:", options: ["1-3 (1=normal)","1-5 (5=most severe)","0-2","A-F"], ans: 0 },
+                { q: "Which condition can mimic FAS?", options: ["Williams syndrome","Noonan syndrome","Velocardiofacial syndrome","All of the above"], ans: 3 },
+                { q: "In FAS, palpebral fissures are typically:", options: ["Small (short)","Large (wide)","Downward sloping","Upward slanting"], ans: 0 },
+                { q: "Central nervous system abnormality in FAS includes:", options: ["Microcephaly","Structural brain anomalies (e.g., corpus callosum hypoplasia)","Functional deficits","All of the above"], ans: 3 },
+                { q: "Which diagnostic system uses a 4‑digit code for FAS?", options: ["FASD 4‑Digit Code","Denver II","Apgar","Ballard"], ans: 0 }
+            ]},
+            complications: { title: "Maternal & Neonatal Complications", next: "management", questions: [
+                { q: "Neonatal abstinence syndrome (withdrawal) in an infant exposed to alcohol may present as:", options: ["Irritability, hypertonia, poor feeding","Lethargy, hypotonia","Seizures only","Respiratory distress"], ans: 0 },
+                { q: "Which maternal complication is associated with chronic alcohol use during pregnancy?", options: ["Placental abruption","Gestational diabetes","Preeclampsia","Hyperemesis"], ans: 0 },
+                { q: "A newborn with FAS is at increased risk for:", options: ["SIDS","Hyperbilirubinemia","Polycythemia","All of the above"], ans: 0 },
+                { q: "Long‑term outcomes of FAS include:", options: ["Higher risk of substance abuse","Higher risk of mental illness","Legal problems","All of the above"], ans: 3 },
+                { q: "Poor feeding in an infant with FAS is primarily due to:", options: ["Poor suck coordination","Gastroesophageal reflux","Cleft palate","All of the above"], ans: 3 },
+                { q: "Maternal alcohol use increases risk of:", options: ["Miscarriage","Stillbirth","Preterm labor","All of the above"], ans: 3 },
+                { q: "Which of the following is NOT a direct neonatal complication of prenatal alcohol exposure?", options: ["Hypoglycemia","Poor weight gain","Irritability","Hyperbilirubinemia"], ans: 0 },
+                { q: "Children with FAS often have difficulty with:", options: ["Executive function","Social skills","Academic achievement","All of the above"], ans: 3 },
+                { q: "The risk of SIDS is increased in infants with FAS due to:", options: ["Impaired arousal mechanisms","Maternal smoking","Co‑sleeping","All of the above"], ans: 0 },
+                { q: "Adults with FAS may require support for:", options: ["Independent living","Vocational training","Legal guardianship","All of the above"], ans: 3 }
+            ]},
+            management: { title: "Management & Long‑Term Follow‑Up", next: "prevention", questions: [
+                { q: "The only proven prevention for FAS is:", options: ["Prenatal vitamins","Complete alcohol abstinence during pregnancy","Folic acid supplementation","Early ultrasound"], ans: 1 },
+                { q: "Which type of therapy is most beneficial for young children with FAS?", options: ["Early intervention (speech, OT, PT)","Surgery","Pharmacotherapy alone","No intervention"], ans: 0 },
+                { q: "Medications commonly used to manage ADHD symptoms in FAS include:", options: ["Methylphenidate","Antipsychotics","Antidepressants","None are effective"], ans: 0 },
+                { q: "A child with FAS should be referred to:", options: ["Developmental pediatrician","Psychologist","Special educator","All of the above"], ans: 3 },
+                { q: "What is the recommended approach for a newborn with signs of alcohol withdrawal?", options: ["Swaddling, low stimulation, small frequent feeds","Pharmacotherapy first","Immediate intubation","Cold exposure"], ans: 0 },
+                { q: "Multidisciplinary management of FAS includes all EXCEPT:", options: ["Speech therapy","Occupational therapy","Surgical correction of facial features in infancy","Behavioral therapy"], ans: 2 },
+                { q: "School‑age children with FAS benefit from:", options: ["Structured classroom environment","Individualized Education Plan (IEP)","Social skills training","All of the above"], ans: 3 },
+                { q: "Which statement about FAS management is TRUE?", options: ["Early diagnosis improves outcomes","No intervention is effective","Facial surgery corrects cognitive deficits","Medication cures FAS"], ans: 0 },
+                { q: "Parents of a child with FAS need education about:", options: ["Lifelong support needs","Prevention of secondary disabilities","Advocacy","All of the above"], ans: 3 },
+                { q: "Transition planning for adolescents with FAS should include:", options: ["Vocational assessment","Supported employment","Life skills training","All of the above"], ans: 3 }
+            ]},
+            prevention: { title: "Prevention & Nursing Role", next: "flashcards", questions: [
+                { q: "The mnemonic 'T‑ACE' is a screening tool for:", options: ["Alcohol use in pregnancy","Tobacco use","Depression","Anemia"], ans: 0 },
+                { q: "In T‑ACE, 'T' stands for:", options: ["Tolerance","Tobacco","Tired","Temperature"], ans: 0 },
+                { q: "Which is a primary prevention strategy for FAS?", options: ["Public education campaigns","Screening pregnant women","Treatment for alcohol use disorder","All of the above"], ans: 0 },
+                { q: "The nurse's role in secondary prevention includes:", options: ["Asking all pregnant women about alcohol use","Prescribing disulfiram","Performing ultrasound","None"], ans: 0 },
+                { q: "A positive screen for alcohol use in pregnancy should prompt:", options: ["Brief intervention and referral","Punitive action","Immediate termination","Ignore"], ans: 0 },
+                { q: "The mnemonic 'C.A.R.E.' for nursing prevention includes:", options: ["Counsel, Ask, Refer, Educate","Call, Assess, Report, Examine","Caution, Advise, Restrict, Exclude","None"], ans: 0 },
+                { q: "Which organization recommends universal screening for alcohol use in pregnancy?", options: ["US Preventive Services Task Force","American College of Obstetricians and Gynecologists","WHO","All of the above"], ans: 3 },
+                { q: "A pregnant woman who admits to heavy drinking should be offered:", options: ["Non‑judgmental counselling and treatment referral","Criminal charges","Forced detoxification","Discharge from care"], ans: 0 },
+                { q: "Public health campaigns in the Philippines to prevent FAS should target:", options: ["All women of childbearing age","Only pregnant women","Only adolescents","Only healthcare workers"], ans: 0 },
+                { q: "Which of the following is NOT a component of primary prevention for FAS?", options: ["Folic acid supplementation","School‑based alcohol education","Contraceptive access for at‑risk women","Screening during pregnancy"], ans: 3 }
+            ]},
+            flashcards: { title: "Flashcards & Mnemonics", next: "final_quiz_sec", questions: [
+                { q: "The mnemonic for facial features of FAS is:", options: ["S.T.O.P.","C.A.R.E.","T‑ACE","H.E.L.P."], ans: 0 },
+                { q: "In S.T.O.P., 'O' stands for:", options: ["Other features (epicanthal folds, flat bridge)","Oligohydramnios","Obesity","Opioids"], ans: 0 },
+                { q: "The screening mnemonic T‑ACE includes:", options: ["Tolerance, Annoyed, Cut down, Eye‑opener","Tobacco, Alcohol, Cannabis, Ecstasy","Temperature, Anemia, Cough, Edema","None"], ans: 0 },
+                { q: "The mnemonic C.A.R.E. for nursing prevention includes:", options: ["Counsel, Ask, Refer, Educate","Catch, Assess, Record, Evaluate","Care, Action, Report, Explain","None"], ans: 0 },
+                { q: "In C.A.R.E., 'A' stands for:", options: ["Ask about alcohol use","Assess fetal growth","Administer therapy","Admit"], ans: 0 },
+                { q: "Which mnemonic is used for the 3 cardinal features of FAS?", options: ["F.A.S.","T‑ACE","C.A.R.E.","S.T.O.P."], ans: 0 },
+                { q: "In F.A.S., 'S' stands for:", options: ["Slow growth / CNS problems","Smooth philtrum","Screening","Surgery"], ans: 0 },
+                { q: "A flashcard for 'most severe FASD' answer is:", options: ["Fetal Alcohol Syndrome","ARND","pFAS","Fetal Alcohol Effects"], ans: 0 },
+                { q: "A flashcard for 'smooth philtrum' answer is:", options: ["Absent or flattened groove between nose and lip","Prominent philtrum","Deep groove","Wide philtrum"], ans: 0 },
+                { q: "A flashcard for 'thin vermilion border' refers to:", options: ["Thin upper lip","Thick lower lip","Cleft lip","Dry lips"], ans: 0 }
+            ]}
+        };
+        // Build final 50-item exam
+        let finalQ = [];
+        for(let sec of ['definition','etiology','clinical','complications','management','prevention','flashcards']) {
+            finalQ.push(...quizzes[sec].questions.slice(0,7));
+        }
+        while(finalQ.length < 50) finalQ.push({ q: "The single most effective preventive intervention for FAS is:", options: ["Folate supplementation","Complete alcohol abstinence during pregnancy","Early ultrasound","Cesarean section"], ans: 1 });
+        quizzes.final_quiz = { title: "Final 50‑Item Exam: Fetal Alcohol Syndrome (FAS)", next: null, questions: finalQ };
+
+        let currentQuiz = null;
+        let fasChart = null;
+
+        function initCharts() {
+            const ctx = document.getElementById('fasChart')?.getContext('2d');
+            if(ctx && !fasChart) {
+                fasChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Global FAS', 'Global FASD', 'Philippines (FASD)'],
+                        datasets: [{ label: 'Prevalence (per 1,000 live births / schoolchildren)', data: [1.5, 30, 37], backgroundColor: '#6b21a5', borderRadius: 6 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+                });
+            }
+        }
+
+        function toggleFlash(el) { const ans = el.querySelector('.flash-answer'); if(ans) ans.classList.toggle('hidden'); }
+        function unlockFirstSection() { if(!unlockedSections.includes('definition')) { unlockedSections.push('definition'); updateSidebarUI(); } showSection('definition'); }
+        function showSection(sectionId) {
+            if (!unlockedSections.includes(sectionId) && sectionId !== 'home') { alert("Complete the Active Recall Quiz at the bottom of the previous section to unlock."); return; }
+            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(sectionId)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('bg-fas-light','text-fas-dark','border-r-4','border-fas-dark'));
+            const activeBtn = document.getElementById('btn-'+sectionId);
+            if(activeBtn) activeBtn.classList.add('bg-fas-light','text-fas-dark','border-r-4','border-fas-dark');
+            if(window.innerWidth < 768) document.getElementById('sidebar').classList.add('hidden');
+            if(sectionId === 'definition' && !fasChart) setTimeout(initCharts, 50);
+        }
+        function updateSidebarUI() {
+            const sections = ['home','definition','etiology','clinical','complications','management','prevention','flashcards','final_quiz_sec'];
+            sections.forEach(sec => {
+                const btn = document.getElementById('btn-'+sec);
+                if(!btn) return;
+                const lock = btn.querySelector('.fa-lock'), icon = btn.querySelector('.nav-icon');
+                if(unlockedSections.includes(sec) || sec==='home') { btn.classList.remove('locked-section'); if(lock) lock.classList.add('hidden'); if(icon) icon.classList.remove('hidden'); }
+                else { btn.classList.add('locked-section'); if(lock) lock.classList.remove('hidden'); if(icon) icon.classList.add('hidden'); }
+            });
+        }
+        function openQuiz(sectionId) { currentQuiz = sectionId; const qd = quizzes[sectionId]; if(!qd) return; document.getElementById('quiz-title').innerHTML = qd.title; const container = document.getElementById('quiz-questions-container'); container.innerHTML = ''; qd.questions.forEach((q, idx) => { let html = `<div class="bg-slate-50 p-4 rounded-xl mb-4"><p class="font-bold mb-3">${idx+1}. ${q.q}</p><div class="space-y-2">`; q.options.forEach((opt,oi) => { html += `<label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-white cursor-pointer"><input type="radio" name="q${idx}" value="${oi}" class="form-radio text-fas"><span>${opt}</span></label>`; }); html += `</div><div class="feedback-${idx} text-sm mt-2 hidden"></div></div>`; container.innerHTML += html; }); document.getElementById('quiz-submit-btn').classList.remove('hidden'); document.getElementById('quiz-result-container').classList.add('hidden'); document.getElementById('quiz-modal').classList.remove('hidden'); }
+        function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz() {
+            const qd = quizzes[currentQuiz];
+            if(!qd) return;
+            let score = 0;
+            for(let i=0; i<qd.questions.length; i++) {
+                const sel = document.querySelector(`input[name="q${i}"]:checked`);
+                if(sel && parseInt(sel.value)===qd.questions[i].ans) score++;
+                const fbDiv = document.querySelector(`.feedback-${i}`);
+                if(fbDiv){
+                    fbDiv.classList.remove('hidden');
+                    const correctTxt = qd.questions[i].options[qd.questions[i].ans];
+                    if(sel && parseInt(sel.value)===qd.questions[i].ans) { fbDiv.innerHTML='<span class="text-green-700">✓ Correct</span>'; fbDiv.parentElement?.classList.add('quiz-feedback-correct'); }
+                    else { const selectedTxt = sel? qd.questions[i].options[parseInt(sel.value)]:"No answer"; fbDiv.innerHTML=`<span class="text-red-700">✗ Incorrect. Correct: ${correctTxt}. You answered: ${selectedTxt}</span>`; fbDiv.parentElement?.classList.add('quiz-feedback-wrong'); }
+                }
+            }
+            let percent = (score/qd.questions.length)*100;
+            let resultDiv = document.getElementById('quiz-result-container');
+            document.getElementById('quiz-submit-btn').classList.add('hidden');
+            resultDiv.classList.remove('hidden');
+            if(percent>=75){
+                if(currentQuiz==='final_quiz'){ resultDiv.innerHTML=`<div class="text-green-600 text-4xl text-center">🎉 Excellent! Score ${score}/${qd.questions.length} (${percent}%)<br>You mastered Fetal Alcohol Syndrome</div><button onclick="closeQuiz()" class="mt-4 bg-fas text-white px-6 py-2 rounded-xl">Close</button>`; return; }
+                if(quizzes[currentQuiz].next && !unlockedSections.includes(quizzes[currentQuiz].next)) unlockedSections.push(quizzes[currentQuiz].next);
+                if(quizzes[currentQuiz].next === 'flashcards' && !unlockedSections.includes('final_quiz_sec')) unlockedSections.push('final_quiz_sec');
+                updateSidebarUI();
+                resultDiv.innerHTML=`<div class="text-green-600 text-3xl text-center">✅ Passed! (${score}/${qd.questions.length})</div><button onclick="closeQuiz(); showSection('${quizzes[currentQuiz].next}')" class="mt-4 bg-green-600 text-white px-6 py-2 rounded-xl">Unlock Next Section</button>`;
+            } else { resultDiv.innerHTML=`<div class="text-red-600 text-3xl text-center">❌ Failed: ${score}/${qd.questions.length} (${percent}%)<br>Need 75%</div><button onclick="openQuiz('${currentQuiz}')" class="mt-4 bg-slate-600 text-white px-6 py-2 rounded-xl">Try Again</button>`; }
+        }
+        function toggleRecallMode() { const active = !document.body.classList.contains('recall-mode'); const toggle=document.getElementById('recall-toggle'),knob=document.getElementById('recall-knob'); if(active){ document.body.classList.add('recall-mode'); toggle.classList.add('bg-fas-dark'); knob.classList.add('translate-x-6'); } else { document.body.classList.remove('recall-mode'); toggle.classList.remove('bg-fas-dark'); knob.classList.remove('translate-x-6'); } }
+        function toggleMobileMenu() { const s=document.getElementById('sidebar'); if(s.classList.contains('hidden')) s.classList.remove('hidden','flex','absolute','h-full','z-50'); else s.classList.add('hidden'); }
+        document.addEventListener('DOMContentLoaded', () => { updateSidebarUI(); document.querySelectorAll('.reveal-text').forEach(el => el.addEventListener('click', function(){ if(document.body.classList.contains('recall-mode')) this.classList.toggle('revealed'); })); });
+    </script>
+</body>
+</html>
